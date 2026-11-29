@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.12
+
+- **A held catalogue sync says where to release it.** When sudemi holds back a catalogue sync
+  because it would remove many of your listed products at once, the extension's log no longer
+  tells you to contact sudemi support. It now says where to confirm it yourself: on sudemi.com,
+  seller portal > Selling > Shops & connections > Held catalogue updates. There you remove those
+  products from sudemi, or keep them if they were removed from your shop by mistake. The same
+  text in the extension's admin texts, in all twelve languages.
+
 ## 1.4.11
 
 - **sudemi shows your own product name for its sizes and colours.** With every product the

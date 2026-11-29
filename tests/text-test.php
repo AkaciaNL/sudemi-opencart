@@ -84,9 +84,13 @@ check( 'R11: a literal "&lt;" in an HTML text is not decoded further', '<p>2 &lt
 
 // The version, everywhere it is said.
 $install = json_decode( (string) file_get_contents( __DIR__ . '/../install.json' ), true );
-check( 'install.json: version 1.4.11', '1.4.11' === $install['version'], $install['version'] );
-check( 'Client::VERSION 1.4.11', '1.4.11' === \Sudemi\Client::VERSION, \Sudemi\Client::VERSION );
-check( 'CHANGELOG.md starts with 1.4.11', 1 === preg_match( '/^# Changelog\s+## 1\.4\.11\n/', (string) file_get_contents( __DIR__ . '/../CHANGELOG.md' ) ) );
+check( 'install.json: version 1.4.12', '1.4.12' === $install['version'], $install['version'] );
+check( 'Client::VERSION 1.4.12', '1.4.12' === \Sudemi\Client::VERSION, \Sudemi\Client::VERSION );
+check( 'CHANGELOG.md starts with 1.4.12', 1 === preg_match( '/^# Changelog\s+## 1\.4\.12\n/', (string) file_get_contents( __DIR__ . '/../CHANGELOG.md' ) ) );
+// 1.4.12: a held catalogue sync sends the shop owner to the seller portal, not to support.
+$syncSource = (string) file_get_contents( __DIR__ . '/../system/library/sudemi/sync.php' );
+check( 'held sync: the log points to Selling > Shops & connections > Held catalogue updates', false !== strpos( $syncSource, "'removed from this shop, confirm it on sudemi.com: seller portal > Selling > '" ) && false !== strpos( $syncSource, "'Shops & connections > Held catalogue updates.'" ) );
+check( 'held sync: the log no longer sends the owner to support', false === strpos( $syncSource, 'contact sudemi support (support@sudemi.com)' ) );
 
 // The upgrade to 1.4.11 sends the whole catalogue once more (parentTitle); a first install does not ask.
 final class FakeDb {

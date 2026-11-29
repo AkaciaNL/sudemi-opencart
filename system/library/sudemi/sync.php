@@ -270,12 +270,14 @@ class Sync
 
         if (isset($committed['body']['status']) && $committed['body']['status'] === 'held') {
             // Sent, but the commit would have delisted a large share of the live catalogue, so
-            // sudemi held it and changed nothing. Not a success to log as one.
+            // sudemi held it and changed nothing. Not a success to log as one. The shop owner
+            // confirms or discards it on the sudemi seller portal (Held catalogue updates).
             $this->logger->warn('The catalogue sync is on hold: it would remove '
                 . (isset($committed['body']['would_delist']) ? (int) $committed['body']['would_delist'] : 0)
                 . ' of ' . (isset($committed['body']['live_products']) ? (int) $committed['body']['live_products'] : 0)
                 . ' listed products from sudemi, so nothing was changed. If those products really were '
-                . 'removed from this shop, contact sudemi support (support@sudemi.com).');
+                . 'removed from this shop, confirm it on sudemi.com: seller portal > Selling > '
+                . 'Shops & connections > Held catalogue updates.');
 
             return 'held';
         }
