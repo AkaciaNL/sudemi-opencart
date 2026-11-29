@@ -26,8 +26,8 @@ class Withdrawal
     const FIELD = 'sudemi_withdrawal_exclusion';
     const SETTING_SCHEMA = 'sudemi_schema_version';
     // 1.4.7: shipping rules sent when shipping settings change. 1.4.10: every product sent again
-    // once (descriptions as HTML).
-    const SCHEMA_VERSION = '1.4.10-1';
+    // once (descriptions as HTML). 1.4.11: sent again once more (each product's own name, parentTitle).
+    const SCHEMA_VERSION = '1.4.11-1';
 
     /**
      * Owner decision 2 (2026-11-19): an item made with a text the buyer typed is not returnable by
@@ -217,7 +217,8 @@ class Withdrawal
             }
         }
         if (!empty($previous) && $previous !== self::SCHEMA_VERSION) {
-            // An upgrade (1.4.10): the next heartbeat sends the whole catalogue, descriptions as HTML.
+            // An upgrade (1.4.10, 1.4.11): the next heartbeat sends the whole catalogue (descriptions
+            // as HTML, each product's own name).
             $store->write(self::SETTING_RESYNC_DUE, 1);
         }
         $store->write(self::SETTING_SCHEMA, self::SCHEMA_VERSION);

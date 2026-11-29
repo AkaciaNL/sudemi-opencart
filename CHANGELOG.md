@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.4.11
+
+- **sudemi shows your own product name for its sizes and colours.** With every product the
+  extension now also sends the product's own name, without the options picked. A product sold
+  in sizes, colours or other required options (one listing on sudemi per combination, such as
+  "T-shirt (Size: S, Colour: White)") shows as "T-shirt" with a choice of sizes and colours.
+  For an OpenCart 4 variant it is the name of its master product. Older sudemi versions simply
+  ignore it.
+- **An OpenCart 4 variant without a description of its own** is sent with its master product's
+  description, so buyers do not see it empty.
+- **A description that was escaped twice keeps its paragraphs.** Some imports store the
+  description's HTML escaped twice; it is now turned back into HTML before it is sent, so buyers
+  see paragraphs instead of tags as text. Descriptions saved in the OpenCart admin, and texts
+  with only line breaks, already kept their paragraphs since 1.4.10.
+- After the update the extension sends the whole catalogue once more with the next heartbeat.
+  Nothing to do.
+
 ## 1.4.10
 
 - **Product descriptions keep their paragraphs, lists and headings.** The extension sends the

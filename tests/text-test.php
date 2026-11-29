@@ -50,16 +50,45 @@ check( 'an escaped plain text keeps its entities (sudemi reads them as HTML)', '
 check( 'an empty description stays empty', '' === Catalogue::html( null ) );
 $source = (string) file_get_contents( __DIR__ . '/../system/library/sudemi/catalogue.php' );
 check( 'the listing sends html(), category descriptions stay plain()',
-	1 === substr_count( $source, "'description' => self::html(\$row['description'])" )
+	1 === substr_count( $source, "\$description = self::html(\$row['description']);" )
+	&& 1 === substr_count( $source, "'description' => \$description," )
 	&& 1 === substr_count( $source, "'description' => self::plain(\$row['description'])" ) );
+
+// R11 (owner's consumer test 2026-11-29): the demo shop's description, three paragraphs stored the
+// way OpenCart's admin form stores them (escaped once), must arrive as three paragraphs. 1.4.9 sent
+// plain(), which glued them ("...hiking socks.This is a sudemi demo product: ...").
+$paras = array(
+	'Waterproof nubuck leather hiking boots with a padded collar and a grippy rubber sole for trails and wet city streets. Hooks at the top make lacing quick and tight around the ankle.',
+	'Size true to EU sizes; choose a half size up if you wear thick hiking socks.',
+	'This is a sudemi demo product: orders are test orders paid with a test card, and nothing is shipped.',
+);
+$demo   = '<p>' . implode( '</p><p>', $paras ) . '</p>';
+$stored = htmlspecialchars( $demo, ENT_QUOTES, 'UTF-8' ); // setup-demo.php's html() helper
+check( 'R11: the demo shop\'s escaped description is sent as its three paragraphs', $demo === Catalogue::html( $stored ), Catalogue::html( $stored ) );
+check( 'R11: three <p> in the payload', 3 === substr_count( Catalogue::html( $stored ), '<p>' ) && 3 === substr_count( Catalogue::html( $stored ), '</p>' ) );
+check( 'R11: the same description stored unescaped (an import) keeps its three paragraphs', $demo === Catalogue::html( $demo ) );
+$twice = htmlspecialchars( $stored, ENT_QUOTES, 'UTF-8' );
+check( 'R11: escaped twice (&amp;lt;p&amp;gt;) is undone to the three paragraphs', $demo === Catalogue::html( $twice ), Catalogue::html( $twice ) );
+check( 'R11: escaped three times too', $demo === Catalogue::html( htmlspecialchars( $twice, ENT_QUOTES, 'UTF-8' ) ) );
+$nbsp = '<p>Salt &amp; Pepper&nbsp;mill</p><p>Second</p>';
+check( 'R11: &nbsp; and &amp; stay entities of the HTML, paragraphs kept', $nbsp === Catalogue::html( htmlspecialchars( $nbsp, ENT_QUOTES, 'UTF-8' ) ) );
+check( 'R11: &amp;nbsp; escaped twice ends as &nbsp; in the HTML', $nbsp === Catalogue::html( htmlspecialchars( htmlspecialchars( $nbsp, ENT_QUOTES, 'UTF-8' ), ENT_QUOTES, 'UTF-8' ) ) );
+$br = 'First line<br>Second line<br /><br>Third';
+check( 'R11: <br> breaks are kept (escaped by the admin form)', $br === Catalogue::html( htmlspecialchars( $br, ENT_QUOTES, 'UTF-8' ) ) );
+$lines = "First paragraph.\n\nSecond paragraph,\nline two.";
+check( 'R11: a text with only line breaks keeps them (sudemi turns a blank line into a paragraph)', $lines === Catalogue::html( $lines ) );
+check( 'R11: escaped text with line breaks keeps them', "Salt &amp; Pepper\n\nMill" === Catalogue::html( htmlspecialchars( "Salt & Pepper\n\nMill", ENT_QUOTES, 'UTF-8' ) ) );
+$div = '<div>One</div><div>Two</div>';
+check( 'R11: div blocks are sent as they are (sudemi makes each a paragraph)', $div === Catalogue::html( htmlspecialchars( $div, ENT_QUOTES, 'UTF-8' ) ) );
+check( 'R11: a literal "&lt;" in an HTML text is not decoded further', '<p>2 &lt; 3</p>' === Catalogue::html( htmlspecialchars( '<p>2 &lt; 3</p>', ENT_QUOTES, 'UTF-8' ) ) );
 
 // The version, everywhere it is said.
 $install = json_decode( (string) file_get_contents( __DIR__ . '/../install.json' ), true );
-check( 'install.json: version 1.4.10', '1.4.10' === $install['version'], $install['version'] );
-check( 'Client::VERSION 1.4.10', '1.4.10' === \Sudemi\Client::VERSION, \Sudemi\Client::VERSION );
-check( 'CHANGELOG.md starts with 1.4.10', 1 === preg_match( '/^# Changelog\s+## 1\.4\.10\n/', (string) file_get_contents( __DIR__ . '/../CHANGELOG.md' ) ) );
+check( 'install.json: version 1.4.11', '1.4.11' === $install['version'], $install['version'] );
+check( 'Client::VERSION 1.4.11', '1.4.11' === \Sudemi\Client::VERSION, \Sudemi\Client::VERSION );
+check( 'CHANGELOG.md starts with 1.4.11', 1 === preg_match( '/^# Changelog\s+## 1\.4\.11\n/', (string) file_get_contents( __DIR__ . '/../CHANGELOG.md' ) ) );
 
-// The upgrade to 1.4.10 sends the whole catalogue once more (descriptions as HTML); a first install does not ask.
+// The upgrade to 1.4.11 sends the whole catalogue once more (parentTitle); a first install does not ask.
 final class FakeDb {
 	public $queries = array();
 	public function query( $sql ) { $this->queries[] = $sql; return (object) array( 'row' => array( 'event_id' => 1 ), 'rows' => array() ); }
@@ -74,14 +103,19 @@ $upgraded = new FakeStore();
 $upgraded->values[ \Sudemi\Withdrawal::SETTING_SCHEMA ] = '1.4.7-1';
 ( new \Sudemi\Withdrawal( new FakeDb() ) )->ensureSchema( $upgraded );
 check( 'upgrade from 1.4.9: a full sync is asked for and the schema is current',
-	1 === $upgraded->read( \Sudemi\Withdrawal::SETTING_RESYNC_DUE ) && '1.4.10-1' === $upgraded->read( \Sudemi\Withdrawal::SETTING_SCHEMA ), $upgraded->values );
+	1 === $upgraded->read( \Sudemi\Withdrawal::SETTING_RESYNC_DUE ) && '1.4.11-1' === $upgraded->read( \Sudemi\Withdrawal::SETTING_SCHEMA ), $upgraded->values );
+$from10 = new FakeStore();
+$from10->values[ \Sudemi\Withdrawal::SETTING_SCHEMA ] = '1.4.10-1';
+( new \Sudemi\Withdrawal( new FakeDb() ) )->ensureSchema( $from10 );
+check( 'upgrade from 1.4.10: a full sync is asked for (parentTitle for every product)',
+	1 === $from10->read( \Sudemi\Withdrawal::SETTING_RESYNC_DUE ) && '1.4.11-1' === $from10->read( \Sudemi\Withdrawal::SETTING_SCHEMA ), $from10->values );
 $fresh = new FakeStore();
 ( new \Sudemi\Withdrawal( new FakeDb() ) )->ensureSchema( $fresh, true );
 check( 'a first install asks for no extra sync', null === $fresh->read( \Sudemi\Withdrawal::SETTING_RESYNC_DUE ), $fresh->values );
 $current = new FakeStore();
-$current->values[ \Sudemi\Withdrawal::SETTING_SCHEMA ] = '1.4.10-1';
+$current->values[ \Sudemi\Withdrawal::SETTING_SCHEMA ] = '1.4.11-1';
 ( new \Sudemi\Withdrawal( new FakeDb() ) )->ensureSchema( $current );
-check( 'already on 1.4.10: nothing again', null === $current->read( \Sudemi\Withdrawal::SETTING_RESYNC_DUE ), $current->values );
+check( 'already on 1.4.11: nothing again', null === $current->read( \Sudemi\Withdrawal::SETTING_RESYNC_DUE ), $current->values );
 
 if ( $failures > 0 ) {
 	echo "\n", $failures, " check(s) failed\n";

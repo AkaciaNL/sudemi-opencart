@@ -80,12 +80,18 @@ class Catalogue
      * ("&lt;p&gt;..."); that is undone once. A description stored unescaped (by an import) is sent
      * as it is. sudemi keeps only p, br, ul, ol, li, strong, b, em, i, h3 and h4 (h1/h2 as h3, h5/h6
      * as h4) and removes everything else itself: scripts, styles, frames and their content, every
-     * attribute, links (their text stays), images.
+     * attribute, links (their text stays), images. A div becomes a paragraph there, and a text
+     * without tags keeps its lines (a blank line starts a paragraph), so both are sent as they are.
+     *
+     * 1.4.11: a description escaped twice (an import that escaped the editor's already escaped
+     * HTML: "&amp;lt;p&amp;gt;") is undone until it is HTML again, at most three times; before,
+     * buyers saw the tags as text and the paragraphs ran together.
      */
     public static function html($value)
     {
         $html = (string) $value;
-        if (strpos($html, '<') === false && strpos($html, '&lt;') !== false) {
+        for ($i = 0; $i < 3 && strpos($html, '<') === false
+            && preg_match('/&(amp;)*lt;/i', $html); $i++) {
             $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
         }
 
@@ -187,6 +193,7 @@ class Catalogue
 
         $codes = $this->codes(array_map(function ($row) { return (int) $row['product_id']; }, $query->rows));
         $groups = $this->variantGroups(array_map(function ($row) { return (int) $row['product_id']; }, $query->rows));
+        $masters = $this->masters($groups, $languageId);
         $plans = $this->options->plans($query->rows);
         $products = [];
         foreach ($query->rows as $row) {
@@ -205,17 +212,29 @@ class Catalogue
                     $row[$field] = isset($codes[$productId][strtoupper($field)]) ? $codes[$productId][strtoupper($field)] : '';
                 }
             }
+            // An OpenCart 4 variant's master product (its name, its description); null otherwise.
+            $master = isset($groups[$productId], $masters[$groups[$productId]]) && $groups[$productId] !== $productId
+                ? $masters[$groups[$productId]] : null;
+            $description = self::html($row['description']);
+            if ($description === '' && $master !== null) {
+                // A variant without a description of its own: its master product's.
+                $description = self::html($master['description']);
+            }
             $listing = [
                 'externalId' => (string) $productId,
                 'sku' => (string) $row['sku'],
                 'gtin' => ((string) $row['ean']) !== '' ? (string) $row['ean'] : (((string) $row['upc']) !== '' ? (string) $row['upc'] : null),
                 'mpn' => (string) $row['mpn'],
                 'title' => self::text($row['name']),
+                // 1.4.11: the shop's own name for the product, without the options picked: the
+                // product's name, for an OpenCart 4 variant its master product's. sudemi shows it as
+                // the name of the product its sizes or colours belong to.
+                'parentTitle' => $master !== null && self::text($master['name']) !== '' ? self::text($master['name']) : self::text($row['name']),
                 // OpenCart 4 variants share their master product's id: sudemi shows them as one
                 // product with a choice of sizes or colours. Null for a product without variants.
                 'itemGroupId' => isset($groups[$productId]) ? (string) $groups[$productId] : null,
                 // As HTML (1.4.10): sudemi keeps the paragraphs, lists and headings and removes the rest.
-                'description' => self::html($row['description']),
+                'description' => $description,
                 'url' => $this->productUrl($productId),
                 // OpenCart stores prices without tax; buyers are shown and charged the price with it.
                 'priceMinor' => null, // with the sale and quantity prices below (pricing())
@@ -670,6 +689,26 @@ class Catalogue
         }
 
         return $groups;
+    }
+
+    /**
+     * The name and description of the master products of these variant groups (product_id =>
+     * master_id, see variantGroups()), in the store language, in one query: master_id => row.
+     */
+    private function masters(array $groups, $languageId)
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $groups))));
+        if (empty($ids)) {
+            return [];
+        }
+        $query = $this->db->query('SELECT product_id, name, description FROM ' . $this->prefix . 'product_description
+            WHERE language_id = ' . (int) $languageId . ' AND product_id IN (' . implode(',', $ids) . ')');
+        $out = [];
+        foreach ($query->rows as $row) {
+            $out[(int) $row['product_id']] = $row;
+        }
+
+        return $out;
     }
 
     /** The product and, for a master product, every variant of it (any status); empty when deleted. */

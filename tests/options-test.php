@@ -180,6 +180,7 @@ class CatalogueDb {
 	public $tiers    = array();
 	public $listed   = array();
 	public $writes   = array();
+	public $masterQueries = 0;
 	public function escape( $v ) {
 		return addslashes( (string) $v );
 	}
@@ -199,6 +200,38 @@ class CatalogueDb {
 		}
 		if ( 0 === strpos( $sql, 'SHOW ' ) ) {
 			return $this->rows( array() );
+		}
+		// OpenCart 4 variant groups (Catalogue::variantGroups) and their masters' names (1.4.11).
+		if ( preg_match( '/^SELECT product_id, master_id FROM oc_product WHERE product_id IN \(([\d,]+)\) AND master_id > 0 UNION SELECT DISTINCT master_id, master_id FROM oc_product WHERE master_id IN \(([\d,]+)\)$/', $sql, $m ) ) {
+			$ids  = array_map( 'intval', explode( ',', $m[1] ) );
+			$rows = array();
+			foreach ( $this->products as $p ) {
+				if ( in_array( $p['product_id'], $ids, true ) && $p['master_id'] > 0 ) {
+					$rows[] = array( 'product_id' => $p['product_id'], 'master_id' => $p['master_id'] );
+				}
+				if ( in_array( $p['master_id'], $ids, true ) ) {
+					$rows[] = array( 'product_id' => $p['master_id'], 'master_id' => $p['master_id'] );
+				}
+			}
+			return $this->rows( $rows );
+		}
+		if ( preg_match( '/^SELECT product_id, name, description FROM oc_product_description WHERE language_id = 1 AND product_id IN \(([\d,]+)\)$/', $sql, $m ) ) {
+			++$this->masterQueries;
+			$ids  = array_map( 'intval', explode( ',', $m[1] ) );
+			$rows = array();
+			foreach ( $this->products as $p ) {
+				if ( in_array( $p['product_id'], $ids, true ) ) {
+					$rows[] = array( 'product_id' => $p['product_id'], 'name' => $p['name'], 'description' => $p['description'] );
+				}
+			}
+			return $this->rows( $rows );
+		}
+		if ( preg_match( '/^SELECT p.product_id, p.model, .* WHERE pd.language_id = 1 AND p.status = 1 AND p.product_id = (\d+) /', $sql, $m ) ) {
+			// One product's listing (Catalogue::listing).
+			$id = (int) $m[1];
+			return $this->rows( array_values( array_filter( $this->products, function ( $p ) use ( $id ) {
+				return $p['product_id'] === $id;
+			} ) ) );
 		}
 		if ( preg_match( '/^SELECT p.product_id, p.model, .* WHERE pd.language_id = 1 AND p.status = 1 AND p.product_id IN \(([\d,]+)\)/', $sql, $m ) ) {
 			$ids = array_map( 'intval', explode( ',', $m[1] ) );
@@ -347,6 +380,56 @@ unset( $db->options[20][3]['sudemi_price'] );
 check( 'amounts typed in the form', '20.0000' === Options::parseAmount( '20' ) && '20.5000' === Options::parseAmount( ' 20,50 ' )
 	&& '-1.0000' === Options::parseAmount( '-1' ) && '2.5000' === Options::parseAmount( '+2.5' ) && null === Options::parseAmount( '' )
 	&& null === Options::parseAmount( 'twenty' ) && null === Options::parseAmount( '1e5' ) && '2.50' === Options::amount( '2.5000' ) );
+
+// 1.4.11 (R5b): parentTitle, the shop's own name for the product without the options picked.
+check( 'parentTitle of a combination listing: the product\'s own name', 'T-shirt' === ( $xl['parentTitle'] ?? null ), $xl['parentTitle'] ?? null );
+$allParents = array();
+foreach ( $listings as $l ) {
+	$allParents[ $l['parentTitle'] ] = true;
+}
+check( 'parentTitle: the same for all 50 combinations', array( 'T-shirt' => true ) === $allParents, array_keys( $allParents ) );
+// OpenCart 4 variants of the demo shop's leather hiking boots (setup-demo.php): the master and two
+// variants on one page, a third variant alone on its page, a plain product. Names and descriptions
+// stored escaped, as the admin form stores them; the description is the demo's (R11).
+$bootParas = array( 'Waterproof nubuck leather hiking boots with a padded collar and a grippy rubber sole for trails and wet city streets.',
+	'Size true to EU sizes; choose a half size up if you wear thick hiking socks.',
+	'This is a sudemi demo product: orders are test orders paid with a test card, and nothing is shipped.' );
+$bootHtml = '<p>' . implode( '</p><p>', $bootParas ) . '</p>';
+$bootDesc = htmlspecialchars( $bootHtml, ENT_QUOTES, 'UTF-8' );
+$db->products[] = product( 30, htmlspecialchars( 'Leather hiking boots & laces', ENT_QUOTES, 'UTF-8' ), '89.9500', 3, array( 'description' => $bootDesc ) );
+$db->products[] = product( 31, 'Leather hiking boots, size EU 40', '89.9500', 5, array( 'master_id' => 30, 'description' => $bootDesc ) );
+$db->products[] = product( 32, 'Leather hiking boots, size EU 42', '89.9500', 6, array( 'master_id' => 30, 'description' => '' ) );
+$db->products[] = product( 33, 'Leather hiking boots, size EU 44', '89.9500', 4, array( 'master_id' => 30, 'description' => '&lt;p&gt;Own text.&lt;/p&gt;' ) );
+$db->products[] = product( 40, '  Kettle &quot;Steel&quot; ', '30.0000', 2, array( 'description' => $bootDesc ) );
+$db->masterQueries = 0;
+$boots = array();
+foreach ( ( new \Sudemi\Catalogue( $db, new FakeConfig() ) )->productsByIds( array( 30, 31, 32, 40 ) ) as $l ) {
+	$boots[ $l['externalId'] ] = $l;
+}
+check( 'one query for the masters of the whole page (no query per variant)', 1 === $db->masterQueries, $db->masterQueries );
+check( 'variants: grouped under their master, parentTitle the master\'s name (decoded)',
+	'30' === ( $boots['31']['itemGroupId'] ?? null ) && 'Leather hiking boots & laces' === ( $boots['31']['parentTitle'] ?? null )
+	&& 'Leather hiking boots & laces' === ( $boots['32']['parentTitle'] ?? null ) && 'Leather hiking boots, size EU 40' === $boots['31']['title'],
+	array( $boots['31']['parentTitle'] ?? null, $boots['32']['parentTitle'] ?? null ) );
+check( 'the master itself: its own name', 'Leather hiking boots & laces' === ( $boots['30']['parentTitle'] ?? null ) && '30' === $boots['30']['itemGroupId'] );
+check( 'a plain product: its own name, cleaned like the title', 'Kettle "Steel"' === ( $boots['40']['parentTitle'] ?? null )
+	&& $boots['40']['title'] === $boots['40']['parentTitle'] && null === $boots['40']['itemGroupId'], $boots['40']['parentTitle'] ?? null );
+$only = ( new \Sudemi\Catalogue( $db, new FakeConfig() ) )->productsByIds( array( 33 ) );
+check( 'a variant alone on its page (a change push): still its master\'s name', 'Leather hiking boots & laces' === ( $only[0]['parentTitle'] ?? null ), $only[0]['parentTitle'] ?? null );
+check( 'a variant with a description of its own keeps it', '<p>Own text.</p>' === ( $only[0]['description'] ?? null ), $only[0]['description'] ?? null );
+// R11: the demo description reaches the payload as three paragraphs, on every path.
+check( 'R11: the master\'s description is three paragraphs in the payload', $bootHtml === ( $boots['30']['description'] ?? null ), $boots['30']['description'] ?? null );
+check( 'R11: a variant\'s own (copied) description is three paragraphs', $bootHtml === ( $boots['31']['description'] ?? null ) );
+check( 'R11: a variant without a description gets its master\'s, three paragraphs', $bootHtml === ( $boots['32']['description'] ?? null ), $boots['32']['description'] ?? null );
+check( 'R11: a plain product: three paragraphs', $bootHtml === ( $boots['40']['description'] ?? null ) && 3 === substr_count( $boots['40']['description'], '<p>' ) );
+$single = ( new \Sudemi\Catalogue( $db, new FakeConfig() ) )->listing( 30 );
+check( 'R11: one product\'s listing (single push) keeps the three paragraphs', $bootHtml === ( $single['description'] ?? null ), $single['description'] ?? null );
+$db->products[0]['description'] = $bootDesc;
+$tees = ( new \Sudemi\Catalogue( $db, new FakeConfig() ) )->productsByIds( array( 20 ) );
+check( 'R11: every option combination listing keeps the three paragraphs', 50 === count( $tees )
+	&& array( $bootHtml ) === array_values( array_unique( array_map( function ( $l ) { return $l['description']; }, $tees ) ) ) );
+$db->products[0]['description'] = '';
+$db->products = array_slice( $db->products, 0, 2 );
 
 /** Records what savePrices writes. */
 class PriceDb {
