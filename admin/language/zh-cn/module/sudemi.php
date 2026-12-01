@@ -13,7 +13,13 @@ $_['text_disconnected'] = '已断开连接。';
 $_['text_sync_started'] = '商品目录同步已开始，在后台运行；商品目录将在几分钟内发送。';
 $_['text_synced'] = '商品目录已发送。';
 $_['text_sync_failed'] = '无法发送商品目录。没有任何商品被下架。';
-$_['text_sync_held'] = '商品目录同步已暂停：它会从 sudemi 移除许多在售商品，因此未做任何更改。如果这些商品确实已从本店移除，请在 sudemi.com 上确认：卖家门户 > 销售 > 店铺与连接 > 已暂缓的目录更新。';
+$_['text_sync_held'] = '商品目录同步已暂停：它漏掉了你的许多在售商品。这些商品在 sudemi 上暂时无法购买，直到你在 sudemi 卖家门户中下架或保留它们（销售 > 店铺与连接 > 已暂缓的目录更新）：https://sudemi.com/seller/integrations';
+// 1.4.13: a held catalogue sync the shop owner still has to decide on (heartbeat held_sync).
+$_['text_held_title'] = '%2$d 件商品中有 %1$d 件在 sudemi 上暂时无法购买';
+$_['text_held_text'] = '你最近一次目录同步漏掉了这些商品，因此买家暂时无法在 sudemi 上找到或购买它们。请在 sudemi 卖家门户中决定（销售 > 店铺与连接 > 已暂缓的目录更新）：如果它们确实已从你的店铺移除，请选择“下架这些商品”；如果是误漏，请选择“保留我的商品”。';
+$_['text_held_examples'] = '例如：';
+$_['button_held_portal'] = '打开卖家门户';
+$_['text_held_badge'] = '商品在 sudemi 上暂时无法购买';
 $_['text_locked'] = '你的法定名称、国家/地区、经营者身份和增值税号决定了买家享有哪些权益，因此它们只在 sudemi 上确认一次，并在那里修改。本扩展无法编辑这些信息。';
 $_['text_shop_url_fixed'] = '已固定。sudemi 已核实此店铺从该地址作出响应，且商品信息会告诉买家其来源，因此更改地址意味着需要从新地址重新连接。';
 $_['text_key_held'] = '签名密钥的私钥部分绝不会离开此服务器，也绝不会发送给 sudemi。它也无法在此显示。';

@@ -17,6 +17,7 @@ require_once __DIR__ . '/issues.php';
 require_once __DIR__ . '/currency.php';
 require_once __DIR__ . '/options.php';
 require_once __DIR__ . '/shipping_rules.php';
+require_once __DIR__ . '/held.php';
 
 class Sync
 {
@@ -269,15 +270,21 @@ class Sync
         $this->store->delete(self::SETTING_STATE);
 
         if (isset($committed['body']['status']) && $committed['body']['status'] === 'held') {
-            // Sent, but the commit would have delisted a large share of the live catalogue, so
-            // sudemi held it and changed nothing. Not a success to log as one. The shop owner
-            // confirms or discards it on the sudemi seller portal (Held catalogue updates).
-            $this->logger->warn('The catalogue sync is on hold: it would remove '
-                . (isset($committed['body']['would_delist']) ? (int) $committed['body']['would_delist'] : 0)
-                . ' of ' . (isset($committed['body']['live_products']) ? (int) $committed['body']['live_products'] : 0)
-                . ' listed products from sudemi, so nothing was changed. If those products really were '
-                . 'removed from this shop, confirm it on sudemi.com: seller portal > Selling > '
-                . 'Shops & connections > Held catalogue updates.');
+            // Sent, but the commit left out a large share of the listed products, so sudemi held
+            // their removal (core 2026-11-30): the left-out products are temporarily unavailable on
+            // sudemi (off sale at once) until the shop owner removes or keeps them in the sudemi
+            // seller portal (Held catalogue updates). Not a success to log as one. Remembered for
+            // the admin alert at once; the next heartbeat's held_sync replaces or clears it.
+            $body = $committed['body'];
+            $removed = isset($body['removed_products']) ? (int) $body['removed_products']
+                : (isset($body['would_delist']) ? (int) $body['would_delist'] : 0);
+            $listed = isset($body['listed_products']) ? (int) $body['listed_products']
+                : (isset($body['live_products']) ? (int) $body['live_products'] : 0);
+            HeldSync::rememberCommit($this->store, (string) $state['id'], $body);
+            $this->logger->warn('The catalogue sync is on hold: it left out ' . $removed . ' of ' . $listed
+                . ' listed products. They are temporarily unavailable on sudemi until you remove them or keep '
+                . 'them in the sudemi seller portal (Selling > Shops & connections > Held catalogue updates): '
+                . HeldSync::portalUrl($this->client->apiBase()));
 
             return 'held';
         }

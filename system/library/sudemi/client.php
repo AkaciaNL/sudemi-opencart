@@ -27,7 +27,7 @@ class Client
 
     /** A cap, so a strange Retry-After cannot park a cron run for an hour. */
     const RATE_LIMIT_MAX_WAIT = 90;
-    const VERSION = '1.4.12';
+    const VERSION = '1.4.13';
 
     /**
      * Test seam, null in production. When set (only by PHP code running in this same process,
@@ -43,6 +43,8 @@ class Client
     private $store;
     private $logger;
     private $siteUrl = null;
+    /** False in the small step after an admin page: a 429 is not waited out there (see noRateLimitWait). */
+    private $waitOnRateLimit = true;
 
     public function __construct(Keys $keys, $store, Logger $logger)
     {
@@ -223,6 +225,17 @@ class Client
         return empty($kept) ? '' : '?' . http_build_query($kept, '', '&', PHP_QUERY_RFC3986);
     }
 
+    /**
+     * For the small step after an admin page (1.4.13): a 429 is answered at once instead of
+     * waited out. Where PHP cannot send the page first (mod_php), the admin's browser waited out
+     * the 60-second pause (OC e2e 2026-12-01: the settings page took 61 s). What was not sent is
+     * kept and goes on the next run, as after the last retry.
+     */
+    public function noRateLimitWait()
+    {
+        $this->waitOnRateLimit = false;
+    }
+
     private function requestWithBackoff($path, array $body, $signed, $method = 'POST')
     {
         $attempt = 0;
@@ -232,6 +245,11 @@ class Client
                 return $response;
             }
             ++$attempt;
+            if (!$this->waitOnRateLimit) {
+                $this->logger->info('sudemi asked this shop to slow down; this continues on the next run and nothing has been lost.');
+
+                return $response;
+            }
             if ($attempt > self::RATE_LIMIT_RETRIES) {
                 $this->logger->warn(
                     'sudemi is still asking this shop to slow down. Stopping for now; this '

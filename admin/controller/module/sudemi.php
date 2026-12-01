@@ -1842,6 +1842,28 @@ class Sudemi extends \Opencart\System\Engine\Controller
         } catch (\Throwable $e) {
             $banner = null;
         }
+        // A held catalogue sync the shop owner has not decided on (1.4.13, core 2026-11-30): the
+        // left-out products are temporarily unavailable on sudemi until removed or kept in the
+        // seller portal. From the last heartbeat; gone once the heartbeat no longer carries it.
+        $held = null;
+        try {
+            if (isset($sudemi) && $sudemi['client']->isConnected()) {
+                $notice = \Sudemi\HeldSync::read($sudemi['store']);
+                if ($notice !== null) {
+                    $held = [
+                        'sync_id' => $notice['sync_id'],
+                        'title' => sprintf($this->language->get('text_held_title'), $notice['removed_products'], $notice['listed_products']),
+                        'text' => $this->language->get('text_held_text'),
+                        'examples' => $notice['examples'],
+                        'examples_label' => $this->language->get('text_held_examples'),
+                        'href' => \Sudemi\HeldSync::portalUrl($sudemi['client']->apiBase()),
+                        'button' => $this->language->get('button_held_portal'),
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {
+            $held = null;
+        }
 
         return $this->load->view('extension/sudemi/module/sudemi_nav', [
             'tabs' => $tabs,
@@ -1851,6 +1873,7 @@ class Sudemi extends \Opencart\System\Engine\Controller
             'brand_tagline' => $this->language->get('text_nav_tagline'),
             'nav_label' => $this->language->get('text_nav_label'),
             'checkout' => $banner,
+            'held' => $held,
             'waiting' => $waiting,
             'waiting_title' => sprintf($this->language->get('text_waiting_title'), isset($waitingCount) ? $waitingCount : count($waiting)),
             'waiting_note' => $this->language->get('text_waiting_note'),
@@ -2050,6 +2073,8 @@ class Sudemi extends \Opencart\System\Engine\Controller
                 }
             }
             ignore_user_abort(true);
+            // Never wait out a 429 here: without PHP-FPM the admin's browser would wait too.
+            $sudemi['client']->noRateLimitWait();
             try {
                 if ($collect) {
                     $sudemi['pairing']->pollInBackground();

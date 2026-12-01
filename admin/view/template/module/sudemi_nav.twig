@@ -1,8 +1,8 @@
 {# The sudemi header every page of the extension starts with: the mark, the shop, whether sudemi
-   shows its products, and the tabs of the sudemi menu, then the
-   checkout mode banner (1.4.1, docs/seller-modes.md). Autoescaping on; the styles of all sudemi
-   pages live here so every page looks the same. Logical properties (margin-inline, inset-inline)
-   keep it right in Arabic and Hebrew. #}
+   shows its products, and the tabs of the sudemi menu, then the orders waiting for an answer, a
+   held catalogue sync (1.4.13) and the checkout mode banner (1.4.1, docs/seller-modes.md).
+   Autoescaping on; the styles of all sudemi pages live here so every page looks the same.
+   Logical properties (margin-inline, inset-inline) keep it right in Arabic and Hebrew. #}
 {% autoescape 'html' %}
 <style>
 .sudemi-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1.5rem;background:#fff;border:1px solid #e3e6ea;border-radius:.6rem;padding:.9rem 1.1rem;margin-bottom:1rem}
@@ -88,6 +88,14 @@
   <strong>{{ waiting_title }}</strong>
   <ul class="mb-2">{% for line in waiting %}<li>{{ line }}</li>{% endfor %}</ul>
   <div>{{ waiting_note }} <a class="btn btn-sm btn-primary" href="{{ waiting_href }}">{{ waiting_button }}</a></div>
+</div>
+{% endif %}
+{% if held %}
+<div class="alert alert-warning" id="sudemi-held-sync" data-sync-id="{{ held.sync_id }}" role="alert">
+  <strong>{{ held.title }}</strong>
+  <div class="mt-1">{{ held.text }}</div>
+  {% if held.examples %}<div class="mt-2">{{ held.examples_label }}</div><ul class="mb-2" id="sudemi-held-examples">{% for title in held.examples %}<li>{{ title }}</li>{% endfor %}</ul>{% endif %}
+  <div class="mt-2"><a class="btn btn-sm btn-primary" id="sudemi-held-portal" href="{{ held.href }}" target="_blank" rel="noopener noreferrer">{{ held.button }} <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
 </div>
 {% endif %}
 {% if checkout %}

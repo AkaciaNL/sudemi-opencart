@@ -231,7 +231,17 @@ class Event extends \Opencart\System\Engine\Controller
             } catch (\Throwable $e) {
                 $waiting = 0;
             }
-            $name = 'sudemi' . ($waiting > 0 ? ' <span class="badge bg-warning text-dark" id="sudemi-waiting-badge">' . (int) $waiting . '</span>' : '');
+            // A held catalogue sync waits for the shop owner (1.4.13): products are temporarily
+            // unavailable on sudemi until removed or kept in the seller portal. A mark on every page.
+            $held = false;
+            try {
+                $notice = json_decode((string) (new \Sudemi\SettingStore($this->db))->read('sudemi_held_sync'), true);
+                $held = is_array($notice) && !empty($notice['removed_products']);
+            } catch (\Throwable $e) {
+                $held = false;
+            }
+            $name = 'sudemi' . ($waiting > 0 ? ' <span class="badge bg-warning text-dark" id="sudemi-waiting-badge">' . (int) $waiting . '</span>' : '')
+                . ($held ? ' <span class="badge bg-danger" id="sudemi-held-badge" title="' . $label('text_held_badge') . '"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span class="visually-hidden">' . $label('text_held_badge') . '</span></span>' : '');
             $data['menus'][] = ['id' => 'menu-sudemi', 'icon' => 'fa-solid fa-store', 'name' => $name, 'href' => '', 'children' => $children];
         } catch (\Throwable $e) {
             return;

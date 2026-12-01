@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.4.13
+
+- **The extension shows when products are temporarily unavailable on sudemi.** When a catalogue
+  sync leaves out many of your listed products at once, sudemi now takes those products off sale
+  right away ("temporarily unavailable": buyers cannot find or buy them) until you decide in the
+  sudemi seller portal (Selling > Shops & connections > Held catalogue updates): "Remove these
+  products" if they are really gone from your shop, or "Keep my products" if they were left out
+  by mistake. Every sudemi page in the OpenCart admin now says so at the top: how many of your
+  products are unavailable, up to 10 of their names, and a button to the seller portal. The sudemi
+  entry in the admin menu shows a warning mark meanwhile. Both go away by themselves once you
+  have decided.
+- **The held message is right again.** The extension's log and admin text no longer say that
+  nothing was changed: they say the left-out products are temporarily unavailable on sudemi until
+  you remove or keep them in the seller portal, with the link. In all twelve languages.
+- **An admin page no longer waits a minute when sudemi asks the shop to slow down.** The small
+  catalogue step that runs after an admin page waited out sudemi's "too many requests" answer (60
+  seconds); on hosts where PHP cannot send the page first, the page took that long to load. It now
+  stops at once and the cron entry (or the next page) continues; nothing is lost.
+
 ## 1.4.12
 
 - **A held catalogue sync says where to release it.** When sudemi holds back a catalogue sync

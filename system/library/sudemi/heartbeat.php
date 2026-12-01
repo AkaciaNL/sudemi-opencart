@@ -28,6 +28,7 @@ require_once __DIR__ . '/issues.php';
 require_once __DIR__ . '/withdrawal.php';
 require_once __DIR__ . '/requests.php';
 require_once __DIR__ . '/changes.php';
+require_once __DIR__ . '/held.php';
 
 class Heartbeat
 {
@@ -174,6 +175,12 @@ class Heartbeat
         // Return requests this shop has to answer: the full list on every beat (absent when there
         // are none), so the stored copy is replaced, and cleared when the key is missing.
         Requests::remember($this->store, isset($body['open_requests']) ? $body['open_requests'] : array());
+
+        // A held catalogue sync the shop owner has not decided on yet (core 2026-11-30): its
+        // left-out products are temporarily unavailable on sudemi until the owner removes or keeps
+        // them in the seller portal. Shown on the admin pages while the beat carries it; cleared
+        // when the key is missing (decided, or replaced by a newer sync that went through).
+        HeldSync::remember($this->store, isset($body['held_sync']) ? $body['held_sync'] : null);
 
         // Orders whose buyers are waiting on an answer from this shop. Before the full sync
         // below, because each one is money held on someone's card against a deadline, while a
@@ -330,6 +337,7 @@ class Heartbeat
         // (which does nothing while the shop is not connected), so keeping it means the line the
         // shop owner set up keeps working after Disconnect and a new Connect.
         Requests::forget($this->store);
+        HeldSync::forget($this->store);
         // The change feed's cursor belongs to this connection; a new one starts with ''.
         $this->store->delete(Changes::SETTING_CURSOR);
         $this->store->delete(Changes::SETTING_SAFETY);

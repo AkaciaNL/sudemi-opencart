@@ -13,7 +13,13 @@ $_['text_disconnected'] = 'Disconnected.';
 $_['text_sync_started'] = 'The catalogue sync has started and runs in the background; the catalogue is sent within a few minutes.';
 $_['text_synced'] = 'The catalogue was sent.';
 $_['text_sync_failed'] = 'The catalogue could not be sent. Nothing was delisted.';
-$_['text_sync_held'] = 'The catalogue sync is on hold: it would remove many listed products from sudemi, so nothing was changed. If those products really were removed from this shop, confirm it on sudemi.com: seller portal > Selling > Shops & connections > Held catalogue updates.';
+$_['text_sync_held'] = 'The catalogue sync is on hold: it left out many of your listed products. Those products are temporarily unavailable on sudemi until you remove them or keep them in the sudemi seller portal (Selling > Shops & connections > Held catalogue updates): https://sudemi.com/seller/integrations';
+// 1.4.13: a held catalogue sync the shop owner still has to decide on (heartbeat held_sync).
+$_['text_held_title'] = '%1$d of %2$d products are temporarily unavailable on sudemi';
+$_['text_held_text'] = 'Your last catalogue sync left them out, so buyers cannot find or buy them on sudemi for now. Decide in the sudemi seller portal (Selling > Shops & connections > Held catalogue updates): choose "Remove these products" if they are really gone from your shop, or "Keep my products" if they were left out by mistake.';
+$_['text_held_examples'] = 'For example:';
+$_['button_held_portal'] = 'Open the seller portal';
+$_['text_held_badge'] = 'Products temporarily unavailable on sudemi';
 $_['text_locked'] = 'Your legal name, country, trader status and VAT number decide what a buyer is owed, so they are confirmed once on sudemi and changed there. This extension cannot edit them.';
 $_['text_shop_url_fixed'] = 'Fixed. sudemi checked that this shop answered from this address, and a listing tells a buyer where it came from - so changing it means connecting again from the new address.';
 $_['text_key_held'] = 'The private half of the signing key never leaves this server and is never sent to sudemi. It cannot be shown here either.';

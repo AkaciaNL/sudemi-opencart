@@ -13,7 +13,13 @@ $_['text_disconnected'] = 'Scollegato.';
 $_['text_sync_started'] = 'La sincronizzazione del catalogo è stata avviata e viene eseguita in background; il catalogo viene inviato entro pochi minuti.';
 $_['text_synced'] = 'Il catalogo è stato inviato.';
 $_['text_sync_failed'] = 'Non è stato possibile inviare il catalogo. Nessuna inserzione è stata rimossa.';
-$_['text_sync_held'] = 'La sincronizzazione del catalogo è in sospeso: rimuoverebbe da sudemi molti prodotti in vendita, quindi non è stato modificato nulla. Se quei prodotti sono stati davvero rimossi da questo negozio, confermalo su sudemi.com: portale venditori > Vendite > Negozi e collegamenti > Aggiornamenti del catalogo trattenuti.';
+$_['text_sync_held'] = 'La sincronizzazione del catalogo è in sospeso: ha escluso molti dei tuoi prodotti in vendita. Quei prodotti sono temporaneamente non disponibili su sudemi finché non li rimuovi o li mantieni nel portale venditori di sudemi (Vendite > Negozi e collegamenti > Aggiornamenti del catalogo trattenuti): https://sudemi.com/seller/integrations';
+// 1.4.13: a held catalogue sync the shop owner still has to decide on (heartbeat held_sync).
+$_['text_held_title'] = '%1$d prodotti su %2$d sono temporaneamente non disponibili su sudemi';
+$_['text_held_text'] = 'La tua ultima sincronizzazione del catalogo li ha esclusi, quindi per ora gli acquirenti non possono trovarli né comprarli su sudemi. Decidi nel portale venditori di sudemi (Vendite > Negozi e collegamenti > Aggiornamenti del catalogo trattenuti): scegli «Rimuovi questi prodotti» se non sono davvero più nel tuo negozio, oppure «Mantieni i miei prodotti» se sono stati esclusi per errore.';
+$_['text_held_examples'] = 'Per esempio:';
+$_['button_held_portal'] = 'Apri il portale venditori';
+$_['text_held_badge'] = 'Prodotti temporaneamente non disponibili su sudemi';
 $_['text_locked'] = 'Ragione sociale, paese, qualifica di professionista e partita IVA determinano i diritti dell\'acquirente, per questo vengono confermati una sola volta su sudemi e si modificano lì. Questa estensione non può modificarli.';
 $_['text_shop_url_fixed'] = 'Fisso. sudemi ha verificato che questo negozio rispondesse da questo indirizzo e ogni inserzione indica all\'acquirente da dove proviene, quindi per cambiarlo devi ricollegare il negozio dal nuovo indirizzo.';
 $_['text_key_held'] = 'La parte privata della chiave di firma non lascia mai questo server e non viene mai inviata a sudemi. Non può nemmeno essere mostrata qui.';

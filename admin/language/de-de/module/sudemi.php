@@ -13,7 +13,13 @@ $_['text_disconnected'] = 'Getrennt.';
 $_['text_sync_started'] = 'Die Katalogsynchronisierung wurde gestartet und läuft im Hintergrund; der Katalog wird innerhalb weniger Minuten gesendet.';
 $_['text_synced'] = 'Der Katalog wurde gesendet.';
 $_['text_sync_failed'] = 'Der Katalog konnte nicht gesendet werden. Es wurde nichts aus der Listung genommen.';
-$_['text_sync_held'] = 'Die Katalogsynchronisierung ist angehalten: Sie würde viele gelistete Produkte von sudemi entfernen, daher wurde nichts geändert. Wenn diese Produkte wirklich aus diesem Shop entfernt wurden, bestätigen Sie das auf sudemi.com: Verkäuferportal > Verkaufen > Shops & Verbindungen > Zurückgehaltene Katalog-Updates.';
+$_['text_sync_held'] = 'Die Katalogsynchronisierung ist angehalten: Sie hat viele Ihrer gelisteten Produkte ausgelassen. Diese Produkte sind auf sudemi vorübergehend nicht verfügbar, bis Sie sie im sudemi-Verkäuferportal entfernen oder behalten (Verkaufen > Shops & Verbindungen > Zurückgehaltene Katalog-Updates): https://sudemi.com/seller/integrations';
+// 1.4.13: a held catalogue sync the shop owner still has to decide on (heartbeat held_sync).
+$_['text_held_title'] = '%1$d von %2$d Produkten sind auf sudemi vorübergehend nicht verfügbar';
+$_['text_held_text'] = 'Ihre letzte Katalogsynchronisierung hat sie ausgelassen, daher können Käufer sie auf sudemi vorerst nicht finden oder kaufen. Entscheiden Sie im sudemi-Verkäuferportal (Verkaufen > Shops & Verbindungen > Zurückgehaltene Katalog-Updates): Wählen Sie „Diese Produkte entfernen“, wenn sie wirklich nicht mehr in Ihrem Shop sind, oder „Meine Produkte behalten“, wenn sie versehentlich ausgelassen wurden.';
+$_['text_held_examples'] = 'Zum Beispiel:';
+$_['button_held_portal'] = 'Verkäuferportal öffnen';
+$_['text_held_badge'] = 'Produkte auf sudemi vorübergehend nicht verfügbar';
 $_['text_locked'] = 'Ihr rechtlicher Name, Ihr Land, Ihr Unternehmerstatus und Ihre USt-IdNr. bestimmen, welche Rechte ein Käufer hat. Deshalb werden sie einmalig auf sudemi bestätigt und dort geändert. Diese Erweiterung kann sie nicht bearbeiten.';
 $_['text_shop_url_fixed'] = 'Unveränderlich. sudemi hat geprüft, dass dieser Shop unter dieser Adresse geantwortet hat, und ein Eintrag zeigt dem Käufer, woher er stammt - eine Änderung bedeutet daher, sich von der neuen Adresse aus erneut zu verbinden.';
 $_['text_key_held'] = 'Der private Teil des Signaturschlüssels verlässt diesen Server nie und wird nie an sudemi gesendet. Er kann auch hier nicht angezeigt werden.';

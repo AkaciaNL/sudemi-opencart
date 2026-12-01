@@ -13,7 +13,13 @@ $_['text_disconnected'] = 'Ontkoppeld.';
 $_['text_sync_started'] = 'De synchronisatie van de catalogus is gestart en loopt op de achtergrond; de catalogus wordt binnen een paar minuten verstuurd.';
 $_['text_synced'] = 'De catalogus is verstuurd.';
 $_['text_sync_failed'] = 'De catalogus kon niet worden verstuurd. Er is niets offline gehaald.';
-$_['text_sync_held'] = 'De catalogussynchronisatie staat in de wacht: die zou veel vermelde producten van sudemi verwijderen, dus er is niets gewijzigd. Zijn die producten echt uit deze winkel verwijderd, bevestig dat dan op sudemi.com: verkopersportaal > Verkopen > Winkels & koppelingen > Tegengehouden catalogusupdates.';
+$_['text_sync_held'] = 'De catalogussynchronisatie staat in de wacht: die liet veel van je vermelde producten weg. Die producten zijn tijdelijk niet beschikbaar op sudemi tot je ze verwijdert of behoudt in het sudemi-verkopersportaal (Verkopen > Winkels & koppelingen > Tegengehouden catalogusupdates): https://sudemi.com/seller/integrations';
+// 1.4.13: a held catalogue sync the shop owner still has to decide on (heartbeat held_sync).
+$_['text_held_title'] = '%1$d van %2$d producten zijn tijdelijk niet beschikbaar op sudemi';
+$_['text_held_text'] = 'Je laatste catalogussynchronisatie liet ze weg, dus kopers kunnen ze op sudemi voorlopig niet vinden of kopen. Beslis in het sudemi-verkopersportaal (Verkopen > Winkels & koppelingen > Tegengehouden catalogusupdates): kies "Deze producten verwijderen" als ze echt uit je winkel weg zijn, of "Mijn producten behouden" als ze per vergissing zijn weggelaten.';
+$_['text_held_examples'] = 'Bijvoorbeeld:';
+$_['button_held_portal'] = 'Open het verkopersportaal';
+$_['text_held_badge'] = 'Producten tijdelijk niet beschikbaar op sudemi';
 $_['text_locked'] = 'Je juridische naam, land, status als handelaar en btw-nummer bepalen waar een koper recht op heeft. Daarom worden ze één keer bevestigd op sudemi en daar gewijzigd. Deze extensie kan ze niet bewerken.';
 $_['text_shop_url_fixed'] = 'Vast. sudemi heeft gecontroleerd dat deze winkel vanaf dit adres antwoordde, en een vermelding laat een koper zien waar die vandaan komt - wijzigen betekent dus opnieuw koppelen vanaf het nieuwe adres.';
 $_['text_key_held'] = 'Het privédeel van de ondertekeningssleutel verlaat deze server nooit en wordt nooit naar sudemi gestuurd. Het kan hier ook niet worden getoond.';

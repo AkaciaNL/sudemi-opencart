@@ -13,7 +13,13 @@ $_['text_disconnected'] = 'Odłączono.';
 $_['text_sync_started'] = 'Synchronizacja katalogu została uruchomiona i działa w tle; katalog zostanie wysłany w ciągu kilku minut.';
 $_['text_synced'] = 'Katalog został wysłany.';
 $_['text_sync_failed'] = 'Nie udało się wysłać katalogu. Żadna oferta nie została wycofana.';
-$_['text_sync_held'] = 'Synchronizacja katalogu jest wstrzymana: usunęłaby z sudemi wiele wystawionych produktów, więc nic nie zostało zmienione. Jeśli te produkty naprawdę usunięto z tego sklepu, potwierdź to na sudemi.com: portal sprzedawcy > Sprzedaż > Sklepy i połączenia > Wstrzymane aktualizacje katalogu.';
+$_['text_sync_held'] = 'Synchronizacja katalogu jest wstrzymana: pominęła wiele Twoich wystawionych produktów. Te produkty są tymczasowo niedostępne na sudemi, dopóki ich nie usuniesz albo nie zachowasz w portalu sprzedawcy sudemi (Sprzedaż > Sklepy i połączenia > Wstrzymane aktualizacje katalogu): https://sudemi.com/seller/integrations';
+// 1.4.13: a held catalogue sync the shop owner still has to decide on (heartbeat held_sync).
+$_['text_held_title'] = 'Produkty tymczasowo niedostępne na sudemi: %1$d z %2$d';
+$_['text_held_text'] = 'Ostatnia synchronizacja katalogu je pominęła, więc kupujący na razie nie mogą ich znaleźć ani kupić na sudemi. Zdecyduj w portalu sprzedawcy sudemi (Sprzedaż > Sklepy i połączenia > Wstrzymane aktualizacje katalogu): wybierz „Usuń te produkty”, jeśli naprawdę nie ma ich już w Twoim sklepie, albo „Zachowaj moje produkty”, jeśli pominięto je przez pomyłkę.';
+$_['text_held_examples'] = 'Na przykład:';
+$_['button_held_portal'] = 'Otwórz portal sprzedawcy';
+$_['text_held_badge'] = 'Produkty tymczasowo niedostępne na sudemi';
 $_['text_locked'] = 'Twoja nazwa prawna, kraj, status przedsiębiorcy i numer VAT decydują o tym, co przysługuje kupującemu, dlatego są potwierdzane jednorazowo w sudemi i tam się je zmienia. To rozszerzenie nie może ich edytować.';
 $_['text_shop_url_fixed'] = 'Stały. sudemi sprawdziło, że ten sklep odpowiadał spod tego adresu, a oferta informuje kupującego, skąd pochodzi - dlatego zmiana adresu oznacza ponowne połączenie z nowego adresu.';
 $_['text_key_held'] = 'Prywatna część klucza podpisu nigdy nie opuszcza tego serwera i nigdy nie jest wysyłana do sudemi. Nie można jej też wyświetlić w tym miejscu.';

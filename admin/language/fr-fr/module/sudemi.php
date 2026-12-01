@@ -13,7 +13,13 @@ $_['text_disconnected'] = 'Déconnecté.';
 $_['text_sync_started'] = 'La synchronisation du catalogue a démarré et s’exécute en arrière-plan ; le catalogue est envoyé en quelques minutes.';
 $_['text_synced'] = 'Le catalogue a été envoyé.';
 $_['text_sync_failed'] = 'Le catalogue n’a pas pu être envoyé. Aucun produit n’a été retiré.';
-$_['text_sync_held'] = 'La synchronisation du catalogue est en attente : elle retirerait de sudemi de nombreux produits proposés, donc rien n’a été modifié. Si ces produits ont vraiment été retirés de cette boutique, confirmez-le sur sudemi.com : portail vendeur > Ventes > Boutiques et connexions > Mises à jour du catalogue en attente.';
+$_['text_sync_held'] = 'La synchronisation du catalogue est en attente : elle a laissé de côté beaucoup de vos produits proposés. Ces produits sont temporairement indisponibles sur sudemi jusqu’à ce que vous les retiriez ou les gardiez dans le portail vendeur sudemi (Ventes > Boutiques et connexions > Mises à jour du catalogue en attente) : https://sudemi.com/seller/integrations';
+// 1.4.13: a held catalogue sync the shop owner still has to decide on (heartbeat held_sync).
+$_['text_held_title'] = '%1$d produits sur %2$d sont temporairement indisponibles sur sudemi';
+$_['text_held_text'] = 'Votre dernière synchronisation du catalogue les a laissés de côté : pour l’instant, les acheteurs ne peuvent ni les trouver ni les acheter sur sudemi. Décidez dans le portail vendeur sudemi (Ventes > Boutiques et connexions > Mises à jour du catalogue en attente) : choisissez « Retirer ces produits » s’ils ne sont vraiment plus dans votre boutique, ou « Garder mes produits » s’ils ont été oubliés par erreur.';
+$_['text_held_examples'] = 'Par exemple :';
+$_['button_held_portal'] = 'Ouvrir le portail vendeur';
+$_['text_held_badge'] = 'Produits temporairement indisponibles sur sudemi';
 $_['text_locked'] = 'Votre raison sociale, votre pays, votre statut de professionnel et votre numéro de TVA déterminent ce qui est dû à l’acheteur ; ils sont donc confirmés une seule fois sur sudemi et modifiés là-bas. Cette extension ne peut pas les modifier.';
 $_['text_shop_url_fixed'] = 'Non modifiable. sudemi a vérifié que cette boutique répondait à cette adresse, et chaque annonce indique à l’acheteur d’où elle provient - la modifier implique donc de vous reconnecter depuis la nouvelle adresse.';
 $_['text_key_held'] = 'La partie privée de la clé de signature ne quitte jamais ce serveur et n’est jamais envoyée à sudemi. Elle ne peut pas non plus être affichée ici.';

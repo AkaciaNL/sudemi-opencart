@@ -13,7 +13,13 @@ $_['text_disconnected'] = 'Bağlantı kesildi.';
 $_['text_sync_started'] = 'Katalog eşitlemesi başlatıldı ve arka planda çalışıyor; katalog birkaç dakika içinde gönderilir.';
 $_['text_synced'] = 'Katalog gönderildi.';
 $_['text_sync_failed'] = 'Katalog gönderilemedi. Hiçbir ürün listeden kaldırılmadı.';
-$_['text_sync_held'] = 'Katalog eşitlemesi beklemede: sudemi\'deki birçok listelenmiş ürünü kaldıracaktı, bu yüzden hiçbir şey değiştirilmedi. Bu ürünler gerçekten bu mağazadan kaldırıldıysa bunu sudemi.com\'da onaylayın: satıcı portalı > Satış > Mağazalar ve bağlantılar > Bekletilen katalog güncellemeleri.';
+$_['text_sync_held'] = 'Katalog eşitlemesi beklemede: listelenmiş ürünlerinizin birçoğunu dışarıda bıraktı. Bu ürünler, sudemi satıcı portalında kaldırana ya da koruyana kadar sudemi\'de geçici olarak kullanılamıyor (Satış > Mağazalar ve bağlantılar > Bekletilen katalog güncellemeleri): https://sudemi.com/seller/integrations';
+// 1.4.13: a held catalogue sync the shop owner still has to decide on (heartbeat held_sync).
+$_['text_held_title'] = 'sudemi\'de geçici olarak kullanılamayan ürünler: %1$d / %2$d';
+$_['text_held_text'] = 'Son katalog eşitlemeniz bu ürünleri dışarıda bıraktı, bu yüzden alıcılar şimdilik onları sudemi\'de bulamıyor ve satın alamıyor. Kararınızı sudemi satıcı portalında verin (Satış > Mağazalar ve bağlantılar > Bekletilen katalog güncellemeleri): ürünler mağazanızdan gerçekten kaldırıldıysa "Bu ürünleri kaldır", yanlışlıkla dışarıda kaldıysa "Ürünlerimi koru" seçeneğini seçin.';
+$_['text_held_examples'] = 'Örneğin:';
+$_['button_held_portal'] = 'Satıcı portalını aç';
+$_['text_held_badge'] = 'sudemi\'de geçici olarak kullanılamayan ürünler';
 $_['text_locked'] = 'Yasal adınız, ülkeniz, tacir statünüz ve KDV numaranız, alıcının hangi haklara sahip olduğunu belirler; bu nedenle sudemi\'de bir kez onaylanır ve orada değiştirilir. Bu eklenti bunları düzenleyemez.';
 $_['text_shop_url_fixed'] = 'Sabittir. sudemi bu mağazanın bu adresten yanıt verdiğini doğruladı ve her ilan, alıcıya nereden geldiğini gösterir - bu yüzden adresi değiştirmek, yeni adresten yeniden bağlanmak anlamına gelir.';
 $_['text_key_held'] = 'İmzalama anahtarının özel kısmı bu sunucudan asla çıkmaz ve sudemi\'ye asla gönderilmez. Burada da gösterilemez.';
