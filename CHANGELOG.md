@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.14
+
+- **The "orders waiting for your answer" banner shows its count again.** The banner at the top of
+  sudemi pages and the "Waiting for your answer" card on the orders page shared one text, so the
+  banner lost the number of waiting orders. They now have their own texts, in all 12 languages.
+
 ## 1.4.13
 
 - **The extension shows when products are temporarily unavailable on sudemi.** When a catalogue

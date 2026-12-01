@@ -1875,7 +1875,7 @@ class Sudemi extends \Opencart\System\Engine\Controller
             'checkout' => $banner,
             'held' => $held,
             'waiting' => $waiting,
-            'waiting_title' => sprintf($this->language->get('text_waiting_title'), isset($waitingCount) ? $waitingCount : count($waiting)),
+            'waiting_title' => sprintf($this->language->get('text_waiting_banner'), isset($waitingCount) ? $waitingCount : count($waiting)),
             'waiting_note' => $this->language->get('text_waiting_note'),
             'waiting_button' => $this->language->get('button_waiting_answer'),
             'waiting_href' => 'index.php?route=extension/sudemi/module/sudemi.orders&user_token=' . $token . '&status=AWAITING_SELLER',

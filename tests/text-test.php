@@ -84,9 +84,9 @@ check( 'R11: a literal "&lt;" in an HTML text is not decoded further', '<p>2 &lt
 
 // The version, everywhere it is said.
 $install = json_decode( (string) file_get_contents( __DIR__ . '/../install.json' ), true );
-check( 'install.json: version 1.4.13', '1.4.13' === $install['version'], $install['version'] );
-check( 'Client::VERSION 1.4.13', '1.4.13' === \Sudemi\Client::VERSION, \Sudemi\Client::VERSION );
-check( 'CHANGELOG.md starts with 1.4.13', 1 === preg_match( '/^# Changelog\s+## 1\.4\.13\n/', (string) file_get_contents( __DIR__ . '/../CHANGELOG.md' ) ) );
+check( 'install.json: version 1.4.14', '1.4.14' === $install['version'], $install['version'] );
+check( 'Client::VERSION 1.4.14', '1.4.14' === \Sudemi\Client::VERSION, \Sudemi\Client::VERSION );
+check( 'CHANGELOG.md starts with 1.4.14', 1 === preg_match( '/^# Changelog\s+## 1\.4\.14\n/', (string) file_get_contents( __DIR__ . '/../CHANGELOG.md' ) ) );
 // 1.4.12/1.4.13: a held catalogue sync sends the shop owner to the seller portal, not to support,
 // and says the left-out products are temporarily unavailable until removed or kept (tests/held-test.php).
 $syncSource = (string) file_get_contents( __DIR__ . '/../system/library/sudemi/sync.php' );
@@ -121,6 +121,19 @@ $current = new FakeStore();
 $current->values[ \Sudemi\Withdrawal::SETTING_SCHEMA ] = '1.4.11-1';
 ( new \Sudemi\Withdrawal( new FakeDb() ) )->ensureSchema( $current );
 check( 'already on 1.4.11: nothing again', null === $current->read( \Sudemi\Withdrawal::SETTING_RESYNC_DUE ), $current->values );
+
+// 1.4.14: no language key is defined twice (a second text_waiting_title once hid the banner's count),
+// and the waiting banner carries the order count in every language.
+foreach ( glob( __DIR__ . '/../admin/language/*/module/sudemi.php' ) as $file ) {
+	$lang = basename( dirname( dirname( $file ) ) );
+	preg_match_all( '/^\$_\[\'([a-z0-9_]+)\'\]\s*=/m', (string) file_get_contents( $file ), $keys );
+	$twice = array_keys( array_filter( array_count_values( $keys[1] ), function ( $n ) { return $n > 1; } ) );
+	check( "$lang: no key defined twice", array() === $twice, $twice );
+	$_ = array();
+	include $file;
+	check( "$lang: waiting banner has the count", isset( $_['text_waiting_banner'] ) && false !== strpos( $_['text_waiting_banner'], '%d' ) );
+	check( "$lang: waiting card title has no placeholder", isset( $_['text_waiting_title'] ) && false === strpos( $_['text_waiting_title'], '%' ) );
+}
 
 if ( $failures > 0 ) {
 	echo "\n", $failures, " check(s) failed\n";
